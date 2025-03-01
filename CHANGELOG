@@ -1,0 +1,7 @@
+v0.1.0:
+    date:2025-03-01
+    changes:
+      - 初始化版本
+        1、解析模板方法 parseTemplate
+            * valueOf() 获取解析后的原始记录
+            * toJson() 获取模板的JSON格式

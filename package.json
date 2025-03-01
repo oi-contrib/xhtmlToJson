@@ -1,0 +1,30 @@
+{
+  "name": "xhtml-to-json",
+  "version": "0.1.0",
+  "description": "一个解析xhtml模板字符串为可操作对象的库",
+  "main": "./src/index.js",
+  "typings": "./types/index.d.ts",
+  "sideEffects": false,
+  "scripts": {
+    "test": "node ./test/index.spec.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oi-contrib/xhtmlToJson.git"
+  },
+  "keywords": [
+    "parse",
+    "babel",
+    "xhtml",
+    "json"
+  ],
+  "author": {
+    "name": "zxl20070701",
+    "url": "https://zxl20070701.github.io/notebook/home.html"
+  },
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/oi-contrib/xhtmlToJson/issues"
+  },
+  "homepage": "https://github.com/oi-contrib/xhtmlToJson"
+}
