@@ -1,6 +1,7 @@
 const { readFileSync } = require("fs");
 const { join } = require("path");
-const { parseTemplate } = require("../src/index.js");
+// const { parseTemplate } = require("../src/index.js");
+const { parseTemplate } = require("../dist/xhtmlToJson.js");
 
 let template = readFileSync(join(__dirname, "./template.html"), {
     encoding: "utf8"

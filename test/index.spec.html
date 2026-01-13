@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title></title>
+    <script src="../dist/xhtmlToJson.js"></script>
+</head>
+
+<body>
+    <script>
+
+        let domTree = xhtmlToJson.parseTemplate(`<h2>
+    测试内容
+</h2>
+<ul>
+    <li>
+        内容一
+    </li>
+    <li>
+        内容二
+    </li>
+    <li>
+        <input type="text">
+    </li>
+</ul>`);
+
+        let xhtmlValue = domTree.valueOf();
+        console.log(xhtmlValue);
+
+        let xhtmlJson = domTree.toJson();
+        console.log(JSON.stringify(xhtmlJson, null, 2));
+
+    </script>
+</body>
+
+</html>
