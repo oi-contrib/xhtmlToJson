@@ -8,7 +8,7 @@ let template = readFileSync(join(__dirname, "./template.html"), {
 });
 console.log(template);
 
-let domTree = parseTemplate(template);
+let domTree = parseTemplate(template,false);
 
 let xhtmlValue = domTree.valueOf();
 console.log(xhtmlValue);

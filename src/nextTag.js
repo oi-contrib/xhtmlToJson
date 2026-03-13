@@ -2,6 +2,7 @@ const { blankReg, blanksReg } = require('./RegExp.js');
 const analyseTag = require('./analyseTag.js');
 
 module.exports = function (template) {
+    template = template.replace(/\r\n/g, '\n');
 
     let i = -1,
 
@@ -158,7 +159,7 @@ module.exports = function (template) {
                 tagObj.tagName = "";
                 let i = 0;
                 for (; i < tag.length; i++) {
-                    if (tag[i] == ' ') break;
+                    if (tag[i] == ' ' || tag[i] == '\n') break;
                     tagObj.tagName += tag[i];
                 }
 
