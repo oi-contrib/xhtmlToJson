@@ -13,6 +13,17 @@
     </li>
 </ul>
 
-<!-- bug1 -->
+<!-- 曾经的 bug：标签名后面直接回车时无法解析 -->
 <button
     z-on:click="print($target,$event,'一个值','radioValue1='+radioValue1,'radioValue2='+radioValue2)">带参数的按钮，点击我打印若干信息</button>
+
+<!-- 曾经的 bug：标签名后面直接跟制表符会导致解析崩溃 -->
+<div	class="tab-after-name">
+    制表符
+</div>
+
+<!-- 曾经的 bug：标签末尾没有引号的属性值会丢失 -->
+<div class=plain-value>
+    <img src=/images/logo.png alt=logo>
+    <span>a < b</span>
+</div>

@@ -1,13 +1,14 @@
 {
   "name": "xhtml-to-json",
-  "version": "0.2.1",
+  "version": "0.3.0-alpha.0",
   "description": "一个解析xhtml模板字符串为可操作对象的库",
   "main": "./dist/xhtmlToJson.js",
   "typings": "./types/index.d.ts",
   "sideEffects": false,
   "scripts": {
-    "test": "rollup --config ./rollup.config.js && node ./test/index.spec.js",
-    "build": "rollup --config ./rollup.config.js && terser ./dist/xhtmlToJson.js --compress --mangle --output ./dist/xhtmlToJson.min.js"
+    "test": "rollup --config ./rollup.config.js && node --test ./test/index.spec.js",
+    "build": "rollup --config ./rollup.config.js && terser ./dist/xhtmlToJson.js --compress --mangle --output ./dist/xhtmlToJson.min.js",
+    "docs": "npm run build"
   },
   "repository": {
     "type": "git",

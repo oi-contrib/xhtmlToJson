@@ -1,0 +1,57 @@
+/* 1、基础 —— 变量、reset、排印。按 base → hero → layout → code → table → playground → faq → responsive 依次引入。 */
+
+/* ============================================================
+   1、基础
+   ============================================================ */
+:root {
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-soft: #eef2f7;
+    --paper: #ffffff;
+    --paper-soft: #f8fafc;
+    --accent: #0d9488;
+    --accent-soft: #ccfbf1;
+    --accent-deep: #0f766e;
+    --dark: #0b1220;
+    --dark-2: #111c2e;
+    --code-bg: #0f172a;
+    --radius: 12px;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--paper);
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+a {
+    color: var(--accent-deep);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+code,
+pre {
+    font-family: var(--mono);
+}

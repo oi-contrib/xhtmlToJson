@@ -1,0 +1,79 @@
+/* 5、表格 —— API 表与参数表。 */
+
+/* ============================================================
+   5、表格
+   ============================================================ */
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin: 18px 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    min-width: 560px;
+}
+
+thead th {
+    text-align: left;
+    background: var(--paper-soft);
+    color: var(--ink);
+    font-weight: 600;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+
+tbody td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--line-soft);
+    color: var(--ink-soft);
+    vertical-align: top;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+td code,
+th code {
+    font-size: 12.5px;
+    background: #f1f5f9;
+    border-radius: 5px;
+    padding: 1px 5px;
+    color: #0f766e;
+    white-space: nowrap;
+}
+
+.badge {
+    display: inline-block;
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    background: var(--paper-soft);
+    white-space: nowrap;
+}
+
+.badge-tag {
+    color: #0f766e;
+    border-color: #99f6e4;
+    background: #f0fdfa;
+}
+
+.badge-text {
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+    background: #eff6ff;
+}
+
+.badge-comment {
+    color: #9a3412;
+    border-color: #fed7aa;
+    background: #fff7ed;
+}

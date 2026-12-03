@@ -1,0 +1,71 @@
+/* 8、响应式 —— 1080px 等断点，放最后。 */
+
+/* ============================================================
+   8、响应式
+   ============================================================ */
+@media (max-width: 1080px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    .hero-inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 44px;
+    }
+
+    .hero-visual {
+        display: none;
+    }
+}
+
+@media (max-width: 860px) {
+    .hero {
+        padding: 0 20px 62px;
+    }
+
+    .hero-inner {
+        padding-top: 48px;
+    }
+
+    .layout {
+        padding: 0 20px;
+    }
+
+    .pg-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pg-col {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-links {
+        gap: 14px;
+        font-size: 12px;
+    }
+
+    .pg-out-wrap {
+        max-height: 380px;
+    }
+}
+
+.lib-error {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%);
+    z-index: 99;
+    max-width: 86vw;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #7f1d1d;
+    color: #fff;
+    font-size: 13px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .28);
+}

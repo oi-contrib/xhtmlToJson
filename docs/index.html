@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>xhtmlToJson 官方文档 | 把 xhtml 模板解析成可操作的树</title>
+    <meta name="description" content="xhtmlToJson 是一个零依赖、约 2.4KB（gzip）的解析器，把 xhtml 模板字符串解析成带父子、兄弟关系的树，支持 valueOf() 与 toJson() 两种输出。">
+    <meta name="keywords" content="xhtml to json, xhtmlToJson, html parser, 模板解析, 零依赖, zxl20070701, oi-contrib">
+    <link rel="icon" href="images/logo.png">
+    <link rel="apple-touch-icon" href="images/logo.png">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/hero.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/code.css">
+    <link rel="stylesheet" href="css/table.css">
+    <link rel="stylesheet" href="css/playground.css">
+    <link rel="stylesheet" href="css/faq.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+
+    <!-- ============================================================
+         首屏
+         ============================================================ -->
+    <header class="hero" id="top">
+        <div class="topbar">
+            <div class="brand">
+                <img class="brand-logo" src="images/logo.png" alt="xhtmlToJson">
+                xhtmlToJson
+                <span class="version">v0.3.0</span>
+            </div>
+            <div class="topbar-links">
+                <a href="#quick-start">快速开始</a>
+                <a href="#api">接口</a>
+                <a href="#playground">在线体验</a>
+                <a href="https://github.com/oi-contrib/xhtmlToJson" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://www.npmjs.com/package/xhtml-to-json" target="_blank" rel="noopener">npm</a>
+            </div>
+        </div>
+
+        <div class="hero-inner">
+            <div class="hero-copy">
+            <div class="eyebrow">零依赖 · 纯解析 · 约 2.4KB（gzip）</div>
+            <h1 class="hero-title">把 xhtml 模板<br>变成<em>可以自由遍历</em>的树</h1>
+            <p class="tagline">
+                把 xhtml 模板解析成<strong>可操作对象</strong>的库：
+                结点之间用下标记录父子与兄弟关系，可以在树里任意穿行，
+                也可以直接转成 JSON。
+            </p>
+
+            <div class="install-box">
+                <div class="install">
+                    <span class="sign">$</span>
+                    <span>npm install --save xhtml-to-json</span>
+                    <button class="copy-btn" data-copy="npm install --save xhtml-to-json">复制</button>
+                </div>
+            </div>
+
+            <div class="hero-meta">
+                <span class="chip"><b>0</b> 运行时依赖</span>
+                <span class="chip"><b>2.4KB</b> 压缩后体积</span>
+                <span class="chip"><b>37</b> 条测试用例</span>
+                <span class="chip">Node / 浏览器 <b>通用</b></span>
+                <span class="chip">MIT 协议</span>
+            </div>
+
+            <div class="hero-btns">
+                <a class="btn btn-primary" href="#quick-start">5 分钟上手</a>
+                <a class="btn btn-ghost" href="#playground">在浏览器里试一试</a>
+            </div>
+            </div>
+
+            <div class="hero-visual" aria-hidden="true">
+                <div class="hv-card">
+                    <div class="hv-head"><span>input.xhtml</span><b>字符串</b></div>
+                    <pre>&lt;article class="card"&gt;
+    &lt;h2&gt;今天的天气&lt;/h2&gt;
+    &lt;p&gt;晴，气温 23℃&lt;/p&gt;
+    &lt;img src=./sunny.png&gt;
+&lt;/article&gt;</pre>
+                </div>
+                <div class="hv-arrow">parseTemplate()</div>
+                <div class="hv-card">
+                    <div class="hv-head"><span>output.json</span><b>6 个结点</b></div>
+                    <pre>[
+  {
+    <span class="t">"name"</span>: <span class="s">"article"</span>,
+    <span class="t">"attr"</span>: { <span class="t">"class"</span>: <span class="s">"card"</span> },
+    <span class="t">"children"</span>: [
+      { <span class="t">"name"</span>: <span class="s">"h2"</span>, ... },
+      { <span class="t">"name"</span>: <span class="s">"p"</span>, ... }
+    ]
+  }
+]</pre>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================
+         正文
+         ============================================================ -->
+    <div class="layout">
+
+        <aside class="sidebar">
+            <div class="toc-label">目录</div>
+            <nav class="toc" id="toc">
+                <a href="#what">01 · 这是什么</a>
+                <a href="#install">02 · 安装</a>
+                <a href="#quick-start">03 · 快速开始</a>
+                <a href="#concept">04 · 数据结构</a>
+                <a href="#api">05 · 接口</a>
+                <a href="#options">06 · 选项</a>
+                <a href="#rules">07 · 解析规则</a>
+                <a href="#robust">08 · 容错策略</a>
+                <a href="#diff">09 · 与浏览器 DOM 的差异</a>
+                <a href="#playground">10 · 在线体验</a>
+                <a href="#faq">11 · 常见问题</a>
+                <a href="#changelog">12 · 更新日志</a>
+            </nav>
+        </aside>
+
+        <main>
+
+            <!-- 01 -->
+            <section id="what">
+                <div class="sec-no">01</div>
+                <h2>这是什么</h2>
+                <p class="lead">
+                    xhtmlToJson 把一段 xhtml 模板字符串解析成一棵「可以按下标自由遍历」的树。
+                </p>
+                <p>
+                    它不依赖浏览器、不依赖 DOM、也不引入任何第三方库：在 Node 里跑脚本、在浏览器里处理模板、
+                    在构建期做静态分析，都是同一套结果。你会拿到两种视角：
+                </p>
+                <ul>
+                    <li><b>原始树</b>：一个扁平数组，每个结点都带 <code>parentNode</code>、<code>childNodes</code>、<code>preNode</code>、<code>nextNode</code> 四个下标，可以来回穿行。</li>
+                    <li><b>JSON</b>：嵌套好的对象，适合直接 <code>JSON.stringify</code> 落库、传给别的进程，或者做对比。</li>
+                </ul>
+                <p>
+                    典型用途：把模板里的结构抽出来做校验、把别人给的一段 HTML 片段转成数据、
+                    在低代码 / 可视化搭建里把模板变成可编辑的节点树。
+                </p>
+                <div class="tip">
+                    <span class="tag">设计取舍</span>
+                    <div>
+                        只做「结构解析」这一件事：不算样式、不做选择器、不补全 <code>html/head/body</code>。
+                        换来的是足够小、足够快、结果可预测。
+                    </div>
+                </div>
+            </section>
+
+            <!-- 02 -->
+            <section id="install">
+                <div class="sec-no">02</div>
+                <h2>安装</h2>
+                <p>通过 npm 安装，然后在需要的文件里引入：</p>
+                <div class="code"><span class="lang">bash</span><pre>npm install --save xhtml-to-json</pre></div>
+                <div class="code"><span class="lang">js</span><pre><span class="k">const</span> { parseTemplate } = <span class="k">require</span>(<span class="s">"xhtml-to-json"</span>);
+
+<span class="c">// 也支持 ESM 和 TypeScript（自带类型声明）</span>
+<span class="k">import</span> { parseTemplate } <span class="k">from</span> <span class="s">"xhtml-to-json"</span>;</pre></div>
+
+                <h3>在浏览器里直接用</h3>
+                <p>构建产物是 UMD 格式，挂到全局的 <code>xhtmlToJson</code> 上：</p>
+                <div class="code"><span class="lang">html</span><pre>&lt;script src=<span class="s">"./dist/xhtmlToJson.min.js"</span>&gt;&lt;/script&gt;
+&lt;script&gt;
+    <span class="k">var</span> domTree = xhtmlToJson.parseTemplate(<span class="s">"&lt;div&gt;你好&lt;/div&gt;"</span>);
+    console.log(domTree.toJson());
+&lt;/script&gt;</pre></div>
+
+                <h3>用 CDN 引入</h3>
+                <p>不想打包、也不想装依赖时，直接引用 npm 包：</p>
+                <div class="code"><span class="lang">html</span><pre>&lt;script src=<span class="s">"https://cdn.jsdelivr.net/npm/xhtml-to-json"</span>&gt;&lt;/script&gt;
+&lt;script&gt;
+    <span class="k">var</span> domTree = xhtmlToJson.parseTemplate(<span class="s">"&lt;div&gt;你好&lt;/div&gt;"</span>);
+&lt;/script&gt;</pre></div>
+                <p style="font-size:13px;color:#64748b">
+                    这个地址会解析到 npm 包里的 UMD 构建产物；需要锁定版本时写成
+                    <code>https://cdn.jsdelivr.net/npm/xhtml-to-json@0.3.0</code>。
+                </p>
+            </section>
+
+            <!-- 03 -->
+            <section id="quick-start">
+                <div class="sec-no">03</div>
+                <h2>快速开始</h2>
+                <p>一次调用拿到结果对象，再决定用哪种视角看它：</p>
+                <div class="code"><span class="lang">js</span><pre><span class="k">const</span> { parseTemplate } = <span class="k">require</span>(<span class="s">"xhtml-to-json"</span>);
+
+<span class="k">const</span> domTree = parseTemplate(<span class="s">`&lt;h2&gt;测试内容&lt;/h2&gt;
+&lt;ul&gt;
+    &lt;li&gt;内容一&lt;/li&gt;
+    &lt;li&gt;内容二&lt;/li&gt;
+&lt;/ul&gt;`</span>);
+
+<span class="c">// 视角一：嵌套 JSON</span>
+console.log(domTree.toJson());
+<span class="c">// [</span>
+<span class="c">//   { "name": "h2", "attr": {}, "children": ["测试内容"] },</span>
+<span class="c">//   { "name": "ul", "attr": {}, "children": [ ... ] }</span>
+<span class="c">// ]</span>
+
+<span class="c">// 视角二：带关系属性的原始结点数组</span>
+<span class="k">const</span> nodes = domTree.valueOf();
+<span class="c">// nodes[0] 是自动添加的根结点 root</span></pre></div>
+
+                <div class="note">
+                    <span class="tag">注意</span>
+                    <div>
+                        只包含回车、tab、空格的文本结点会被直接忽略；但文本首尾的空白默认<b>不会</b>被裁剪，
+                        所以上面 <code>&lt;h2&gt;</code> 里如果写成多行，内容会带上换行和缩进。
+                        想裁掉就打开 <a href="#options"><code>trimText</code></a> 选项。
+                    </div>
+                </div>
+            </section>
+
+            <!-- 04 -->
+            <section id="concept">
+                <div class="sec-no">04</div>
+                <h2>数据结构</h2>
+
+                <h3><code>valueOf()</code> 返回的结点</h3>
+                <p>
+                    返回一个扁平数组，<code>nodes[0]</code> 是自动添加的根结点 <code>root</code>，
+                    其余结点通过下标串起来。关系属性的值是<b>下标</b>，没有对应结点时是 <code>null</code>。
+                </p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>字段</th>
+                                <th>适用结点</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>type</code></td>
+                                <td>全部</td>
+                                <td><span class="badge badge-tag">tag</span> <span class="badge badge-text">text</span> <span class="badge badge-comment">comment</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>parentNode</code></td>
+                                <td>全部</td>
+                                <td>父结点下标，根结点为 <code>null</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>childNodes</code></td>
+                                <td>全部</td>
+                                <td>孩子结点下标数组，文本结点为空数组</td>
+                            </tr>
+                            <tr>
+                                <td><code>preNode</code></td>
+                                <td>全部</td>
+                                <td>前一个兄弟结点下标，没有则为 <code>null</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>nextNode</code></td>
+                                <td>全部</td>
+                                <td>后一个兄弟结点下标，没有则为 <code>null</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>name</code></td>
+                                <td><span class="badge badge-tag">tag</span></td>
+                                <td>标签名，保留模板里的大小写</td>
+                            </tr>
+                            <tr>
+                                <td><code>attrs</code></td>
+                                <td><span class="badge badge-tag">tag</span></td>
+                                <td>属性键值对，值统一是字符串</td>
+                            </tr>
+                            <tr>
+                                <td><code>content</code></td>
+                                <td><span class="badge badge-text">text</span> <span class="badge badge-comment">comment</span></td>
+                                <td>文本内容 / 注释内容</td>
+                            </tr>
+                            <tr>
+                                <td><code>__deep__</code></td>
+                                <td>全部</td>
+                                <td>层级，根结点为 <code>1</code>，越深越大</td>
+                            </tr>
+                            <tr>
+                                <td><code>__tagType__</code></td>
+                                <td><span class="badge badge-tag">tag</span></td>
+                                <td><code>double</code> 成对标签，<code>single</code> 自闭合标签</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>举个例子，模板是 <code>&lt;a&gt;&lt;b&gt;1&lt;/b&gt;&lt;/a&gt;</code> 时，结点大概长这样：</p>
+                <div class="code"><span class="lang">js</span><pre><span class="c">// nodes[0]  root</span>
+{ <span class="t">type</span>: <span class="s">"tag"</span>, <span class="t">name</span>: <span class="s">"root"</span>, <span class="t">parentNode</span>: <span class="k">null</span>, <span class="t">childNodes</span>: [<span class="n">1</span>], <span class="t">__deep__</span>: <span class="n">1</span>, ... }
+
+<span class="c">// nodes[1]  a</span>
+{ <span class="t">type</span>: <span class="s">"tag"</span>, <span class="t">name</span>: <span class="s">"a"</span>, <span class="t">parentNode</span>: <span class="n">0</span>, <span class="t">childNodes</span>: [<span class="n">2</span>], <span class="t">preNode</span>: <span class="k">null</span>, <span class="t">__deep__</span>: <span class="n">2</span>, ... }
+
+<span class="c">// nodes[2]  b</span>
+{ <span class="t">type</span>: <span class="s">"tag"</span>, <span class="t">name</span>: <span class="s">"b"</span>, <span class="t">parentNode</span>: <span class="n">1</span>, <span class="t">childNodes</span>: [<span class="n">3</span>], <span class="t">__deep__</span>: <span class="n">3</span>, ... }
+
+<span class="c">// nodes[3]  文本</span>
+{ <span class="t">type</span>: <span class="s">"text"</span>, <span class="t">content</span>: <span class="s">"1"</span>, <span class="t">parentNode</span>: <span class="n">2</span>, <span class="t">childNodes</span>: [], <span class="t">__deep__</span>: <span class="n">4</span> }</pre></div>
+
+                <h3><code>toJson()</code> 返回的结构</h3>
+                <p>
+                    嵌套好的对象数组，文本结点直接是字符串，元素结点是 <code>{ name, attr, children }</code>。
+                    打开 <code>commentToJson</code> 后，注释会是 <code>{ type: "comment", content }</code>。
+                </p>
+                <div class="code"><span class="lang">json</span><pre>[
+  {
+    <span class="t">"name"</span>: <span class="s">"ul"</span>,
+    <span class="t">"attr"</span>: {},
+    <span class="t">"children"</span>: [
+      { <span class="t">"name"</span>: <span class="s">"li"</span>, <span class="t">"attr"</span>: {}, <span class="t">"children"</span>: [<span class="s">"内容一"</span>] },
+      { <span class="t">"name"</span>: <span class="s">"li"</span>, <span class="t">"attr"</span>: {}, <span class="t">"children"</span>: [<span class="s">"内容二"</span>] }
+    ]
+  }
+]</pre></div>
+            </section>
+
+            <!-- 05 -->
+            <section id="api">
+                <div class="sec-no">05</div>
+                <h2>接口</h2>
+
+                <h3><code>parseTemplate(template[, options])</code></h3>
+                <p>唯一的入口方法，返回一个结果对象。</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>参数</th>
+                                <th>类型</th>
+                                <th>必填</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>template</code></td>
+                                <td><code>string</code></td>
+                                <td>是</td>
+                                <td>要解析的 xhtml 模板字符串，可以包含多个顶层结点</td>
+                            </tr>
+                            <tr>
+                                <td><code>options</code></td>
+                                <td><code>boolean</code> | <code>object</code></td>
+                                <td>否</td>
+                                <td>
+                                    传布尔值时等价于 <code>{ noIgnore: true|false }</code>（兼容旧版本）；
+                                    传对象时见 <a href="#options">选项</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>模板不是字符串时会抛出 <code>Template must be a String!</code>；选项名写错或类型不对也会直接报错，帮助尽早发现拼写问题。</p>
+
+                <h3><code>valueOf()</code></h3>
+                <p>拿到解析后的原始结点数组，也就是上面「数据结构」里讲的扁平树。它每次都返回同一份引用，适合反复遍历。</p>
+
+                <h3><code>toJson()</code></h3>
+                <p>把树转成嵌套对象，每次调用都会重新构建，和 <code>valueOf()</code> 互不影响。</p>
+
+                <h3>一个遍历的例子</h3>
+                <div class="code"><span class="lang">js</span><pre><span class="k">const</span> nodes = parseTemplate(template).valueOf();
+
+<span class="c">// 找到所有带 class 属性的元素</span>
+<span class="k">const</span> withClass = nodes.filter(node =&gt; node.type === <span class="s">"tag"</span> &amp;&amp; node.attrs.class);
+
+<span class="c">// 从任意结点往上走到根</span>
+<span class="k">let</span> index = withClass[<span class="n">0</span>] ? nodes.indexOf(withClass[<span class="n">0</span>]) : <span class="n">0</span>;
+<span class="k">const</span> path = [];
+<span class="k">while</span> (nodes[index] &amp;&amp; nodes[index].parentNode !== <span class="k">null</span>) {
+    index = nodes[index].parentNode;
+    path.unshift(nodes[index].name);
+}
+console.log(path.join(<span class="s">" &gt; "</span>));</pre></div>
+            </section>
+
+            <!-- 06 -->
+            <section id="options">
+                <div class="sec-no">06</div>
+                <h2>选项</h2>
+                <p>所有选项都是布尔值，默认全部为 <code>false</code>：不开就不改变任何行为，输出和旧版本保持一致。</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>选项</th>
+                                <th>默认</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>noIgnore</code></td>
+                                <td><code>false</code></td>
+                                <td>是否保留默认会被忽略的内容（目前是注释）。为 <code>true</code> 时注释会作为 <code>comment</code> 结点进入树里。</td>
+                            </tr>
+                            <tr>
+                                <td><code>decodeEntities</code></td>
+                                <td><code>false</code></td>
+                                <td>是否把 <code>&amp;nbsp;</code>、<code>&amp;amp;</code>、<code>&amp;#x4e2d;</code> 这类字符实体解码成真实字符，文本和属性值都会处理。</td>
+                            </tr>
+                            <tr>
+                                <td><code>trimText</code></td>
+                                <td><code>false</code></td>
+                                <td>是否裁剪文本结点首尾的空白字符。默认保留，这样原文是什么就是什么。</td>
+                            </tr>
+                            <tr>
+                                <td><code>commentToJson</code></td>
+                                <td><code>false</code></td>
+                                <td><code>toJson()</code> 是否输出注释结点，需要同时打开 <code>noIgnore</code>。</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="code"><span class="lang">js</span><pre>parseTemplate(template, {
+    <span class="t">noIgnore</span>: <span class="k">true</span>,        <span class="c">// 注释保留在树里</span>
+    <span class="t">decodeEntities</span>: <span class="k">true</span>,  <span class="c">// &amp;nbsp; → 空格</span>
+    <span class="t">trimText</span>: <span class="k">true</span>,        <span class="c">// 文本首尾空白裁掉</span>
+    <span class="t">commentToJson</span>: <span class="k">true</span>   <span class="c">// toJson 里也输出注释</span>
+});</pre></div>
+
+                <div class="note">
+                    <span class="tag">关于实体</span>
+                    <div>
+                        <code>decodeEntities</code> 内置的是常用实体表（空格类、标点类、符号类、箭头类等约 40 个）
+                        加上数字实体（<code>&amp;#160;</code> / <code>&amp;#xA0;</code>）。
+                        它不是完整的 HTML5 实体表，遇到表里没有的名字会原样保留。
+                    </div>
+                </div>
+            </section>
+
+            <!-- 07 -->
+            <section id="rules">
+                <div class="sec-no">07</div>
+                <h2>解析规则</h2>
+                <p>下面是解析器认得的全部写法，以及它们会被解析成什么。</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>模板里写成</th>
+                                <th>解析结果</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>&lt;div&gt;文字&lt;/div&gt;</code></td>
+                                <td><span class="badge badge-tag">tag</span> 成对标签，孩子里带文本结点</td>
+                            </tr>
+                            <tr>
+                                <td><code>&lt;br /&gt;</code> / <code>&lt;br/&gt;</code></td>
+                                <td><span class="badge badge-tag">tag</span> 自闭合标签，<code>__tagType__</code> 为 <code>single</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>&lt;!-- 注释 --&gt;</code></td>
+                                <td>默认忽略，打开 <code>noIgnore</code> 后是 <span class="badge badge-comment">comment</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>&lt;!DOCTYPE html&gt;</code></td>
+                                <td>始终忽略：声明不属于元素树</td>
+                            </tr>
+                            <tr>
+                                <td>只有空白的文本</td>
+                                <td>忽略</td>
+                            </tr>
+                            <tr>
+                                <td><code>&lt;script&gt;</code> <code>&lt;style&gt;</code> <code>&lt;pre&gt;</code> <code>&lt;code&gt;</code></td>
+                                <td>内部内容按原文读取，不做标签解析</td>
+                            </tr>
+                            <tr>
+                                <td><code>a="1"</code> / <code>a='1'</code> / <code>a=1</code> / <code>a</code></td>
+                                <td>四种属性写法都支持，<code>a</code> 这种只有名字的属性值是空字符串</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>属性的几条约定</h3>
+                <ul>
+                    <li>属性之间用空白字符分隔，制表符和换行都可以；缺少空格也能被正确切分（<code>a="1"b="2"</code>）。</li>
+                    <li>属性值里可以有空格、<code>&gt;</code>、换行和等号，只要被引号包住就不会截断。</li>
+                    <li>同名属性保留第一次出现的值，和浏览器的行为一致。</li>
+                    <li>属性值首尾的空白会被裁掉。</li>
+                </ul>
+
+                <h3>特殊标签的边界</h3>
+                <p>
+                    <code>script</code>、<code>style</code>、<code>pre</code>、<code>code</code> 内部的内容会被整段抓取，
+                    直到遇到第一个 <code>&lt;/script</code>（后面紧跟空白、<code>/</code> 或 <code>&gt;</code>）为止。
+                </p>
+                <div class="code"><span class="lang">html</span><pre>&lt;script&gt;
+    <span class="k">if</span> (a &lt; b) { console.log(<span class="s">"a &lt; b 不会被打断"</span>); }
+&lt;/script&gt;</pre></div>
+            </section>
+
+            <!-- 08 -->
+            <section id="robust">
+                <div class="sec-no">08</div>
+                <h2>容错策略</h2>
+                <p>
+                    模板往往来自别处：手写的、拼接的、从别处扒下来的。所以解析器对畸形输入的策略是
+                    <b>尽量修好继续走，而不是抛异常</b>。
+                </p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>输入情况</th>
+                                <th>处理方式</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>多余的结束标签（<code>&lt;div&gt;x&lt;/div&gt;&lt;/span&gt;</code>）</td>
+                                <td>找不到对应开始标签，直接忽略</td>
+                            </tr>
+                            <tr>
+                                <td>开始和结束标签错配（<code>&lt;a&gt;&lt;b&gt;x&lt;/a&gt;</code>）</td>
+                                <td>闭合到最近的同名标签，中间的标签被顺带闭合</td>
+                            </tr>
+                            <tr>
+                                <td>标签没有闭合（<code>&lt;div&gt;&lt;span&gt;x</code>）</td>
+                                <td>解析结束时自动闭合，层级关系仍然正确</td>
+                            </tr>
+                            <tr>
+                                <td>文本里出现 <code>&lt;</code>（<code>a &lt; b</code>）</td>
+                                <td>后面不是合法标签起始字符，按普通文本处理</td>
+                            </tr>
+                            <tr>
+                                <td>引号没有闭合（<code>&lt;a title="abc&gt;</code>）</td>
+                                <td>和浏览器一致：属性值一直读到模板结尾</td>
+                            </tr>
+                            <tr>
+                                <td><code>&lt;script&gt;</code> 里出现 <code>&lt;/script&gt;</code> 字符串</td>
+                                <td>在第一个结束标记处收口，不会崩溃</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="tip">
+                    <span class="tag">小提示</span>
+                    <div>
+                        容错是为了「别让一段脏模板搞崩整条流程」，不是为了让畸形模板变成合法 HTML。
+                        需要严格校验的场合，建议配合自己的规则再检查一遍结果。
+                    </div>
+                </div>
+            </section>
+
+            <!-- 09 -->
+            <section id="diff">
+                <div class="sec-no">09</div>
+                <h2>与浏览器 DOM 的差异</h2>
+                <p>
+                    数据形态是模仿浏览器构建的，但它是<b>结构解析器</b>，不是浏览器内核。下面这些事它不做：
+                </p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>能力</th>
+                                <th>浏览器 DOM</th>
+                                <th>xhtmlToJson</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>标签自动补全（<code>html/head/body</code>）</td>
+                                <td>有</td>
+                                <td>不做，模板是什么就有什么</td>
+                            </tr>
+                            <tr>
+                                <td>CSS 选择器、样式计算、布局</td>
+                                <td>有</td>
+                                <td>不做</td>
+                            </tr>
+                            <tr>
+                                <td>事件、生命周期</td>
+                                <td>有</td>
+                                <td>不做，纯数据</td>
+                            </tr>
+                            <tr>
+                                <td>属性规范化（URL / 数字 / 布尔）</td>
+                                <td>有</td>
+                                <td>不做，值统一保留为字符串</td>
+                            </tr>
+                            <tr>
+                                <td>标签名大小写</td>
+                                <td>HTML 里会被转成小写</td>
+                                <td><code>name</code> 保留原始大小写，匹配闭合标签时不区分大小写</td>
+                            </tr>
+                            <tr>
+                                <td>运行环境</td>
+                                <td>仅浏览器</td>
+                                <td>Node / 浏览器 / 构建脚本都能用</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 10 -->
+            <section id="playground">
+                <div class="sec-no">10</div>
+                <h2>在线体验</h2>
+                <p>改左边的模板，右边会立刻重新解析。切换「树」和「JSON」可以对照两种视角。</p>
+                <p style="font-size:13.5px;color:#64748b">
+                    树视图里，缩进表示层级，行末的 <code>↑</code> <code>←</code> <code>→</code>
+                    分别指向父结点、前一个兄弟结点、后一个兄弟结点，数字就是结点下标。
+                </p>
+
+                <div class="pg">
+                    <div class="pg-bar">
+                        <span class="dot r"></span>
+                        <span class="dot y"></span>
+                        <span class="dot g"></span>
+                        <span class="title">playground.html</span>
+                        <span class="shortcut">Ctrl / Cmd + Enter 重新解析</span>
+                    </div>
+                    <div class="pg-body">
+                        <div class="pg-col">
+                            <div class="pg-col-head">
+                                模板输入
+                                <span class="badge">xhtml</span>
+                            </div>
+                            <textarea id="pg-input" spellcheck="false">&lt;article class="card" data-id=7&gt;
+    &lt;h2&gt;今天的天气&lt;/h2&gt;
+    &lt;p&gt;晴，气温 23℃，风力 a &lt; b&lt;/p&gt;
+    &lt;img src=./sunny.png alt="晴"&gt;
+    &lt;!-- 这段注释默认会被忽略 --&gt;
+&lt;/article&gt;</textarea>
+                            <div class="pg-opts">
+                                <label><input type="checkbox" id="pg-noIgnore"> noIgnore</label>
+                                <label><input type="checkbox" id="pg-decodeEntities"> decodeEntities</label>
+                                <label><input type="checkbox" id="pg-trimText"> trimText</label>
+                                <label><input type="checkbox" id="pg-commentToJson"> commentToJson</label>
+                            </div>
+                        </div>
+                        <div class="pg-col">
+                            <div class="pg-col-head">
+                                解析结果
+                                <div class="tabs">
+                                    <button data-tab="tree" class="on">树</button>
+                                    <button data-tab="json">JSON</button>
+                                </div>
+                            </div>
+                            <div class="pg-out-wrap">
+                                <div class="pg-out" id="pg-out"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pg-foot">
+                        <span id="pg-stat">—</span>
+                        <span style="margin-left:auto" id="pg-time">—</span>
+                    </div>
+                </div>
+                <p style="font-size:13px;color:#64748b">
+                    页面里的解析库按环境自动选源：本地打开（<code>file://</code>）时用仓库里 <code>dist</code> 的构建产物，
+                    线上访问时从 jsDelivr 加载 npm 包 <code>https://cdn.jsdelivr.net/npm/xhtml-to-json</code>，
+                    两者都是同一份源码。<code>?lib=cdn</code> 可以强制走线上地址，方便核对线上版本的行为。
+                </p>
+            </section>
+
+            <!-- 11 -->
+            <section id="faq">
+                <div class="sec-no">11</div>
+                <h2>常见问题</h2>
+
+                <div class="faq-item">
+                    <h4>为什么 <code>valueOf()</code> 返回的数组里第一个是 <code>root</code>？</h4>
+                    <p>
+                        模板本身可以有多个顶层结点（比如两个并列的 <code>&lt;div&gt;</code>），
+                        为了让所有结点都有统一的父结点，解析器会自动补一个 <code>root</code>。
+                        真正的内容都在 <code>nodes[0].childNodes</code> 里。
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h4>为什么我的文本结点内容里带着换行和缩进？</h4>
+                    <p>
+                        默认行为是「原文保真」：只丢弃完全空白的文本结点，不裁剪首尾空白。
+                        需要干净的内容请打开 <code>trimText</code>。
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h4>能把结果再转回 xhtml 吗？</h4>
+                    <p>
+                        本库只负责「解析」这一个方向，不提供序列化回字符串的接口。
+                        不过 <code>toJson()</code> 的结构非常简单，自己拼回字符串很容易。
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h4>支持 <code>&lt;svg&gt;</code>、<code>&lt;template&gt;</code> 这类特殊内容吗？</h4>
+                    <p>
+                        <code>&lt;svg&gt;</code> 会按普通标签解析，内部的标签也会正常进入树里。
+                        <code>&lt;template&gt;</code> 里的内容同样会被解析成孩子结点——这正是模板解析场景想要的。
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h4>为什么注释在 <code>toJson()</code> 里看不到？</h4>
+                    <p>
+                        注释要同时打开 <code>noIgnore</code>（让它进入树）和 <code>commentToJson</code>（让它出现在 JSON）才会出现，
+                        这样升级到新版本时，默认输出和旧版本完全一致。
+                    </p>
+                </div>
+            </section>
+
+            <!-- 12 -->
+            <section id="changelog">
+                <div class="sec-no">12</div>
+                <h2>更新日志</h2>
+
+                <h3>v0.3.0 <span class="badge">最新</span></h3>
+                <ul>
+                    <li>新增 <code>options</code> 选项：<code>noIgnore</code>、<code>decodeEntities</code>、<code>trimText</code>、<code>commentToJson</code>（第二个参数传布尔值依旧兼容）。</li>
+                    <li><code>toJson()</code> 支持输出注释结点。</li>
+                    <li>解析内核重写为「游标 + 单遍状态机」，属性支持双引号、单引号、裸值、布尔四种写法。</li>
+                    <li>建树改为显式栈：未闭合标签自动收尾，多余闭合标签直接忽略，2000 层嵌套约 3ms。</li>
+                    <li>修复标签末尾裸值属性丢失、相邻属性产生空属性名、多行标签解析错误等问题。</li>
+                    <li>文本中的 <code>&lt;</code> 不再被误判成标签起始；<code>script</code> / <code>style</code> / <code>pre</code> / <code>code</code> 内容按原文整段保留。</li>
+                    <li><code>DOCTYPE</code> 声明始终忽略，<code>\r\n</code> 统一成 <code>\n</code>，与浏览器构建的树结构一致。</li>
+                    <li>测试升级为 37 条带断言的用例，类型声明与实现完全对齐，构建产物 5.5KB（gzip 约 2.4KB）。</li>
+                </ul>
+
+                <h3>v0.2.1</h3>
+                <ul>
+                    <li>修复标签名称后直接回车时无法解析的问题。</li>
+                </ul>
+
+                <h3>v0.2.0</h3>
+                <ul>
+                    <li>扩展对浏览器端运行的支持（UMD 构建产物）。</li>
+                </ul>
+
+                <h3>v0.1.0</h3>
+                <ul>
+                    <li>初始化版本：<code>parseTemplate</code>、<code>valueOf()</code>、<code>toJson()</code>。</li>
+                </ul>
+            </section>
+
+        </main>
+    </div>
+
+    <footer>
+        <div class="inner">
+            <span><b>xhtmlToJson</b> · 一个解析 xhtml 模板字符串为可操作对象的库</span>
+            <a href="https://github.com/oi-contrib/xhtmlToJson" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://www.npmjs.com/package/xhtml-to-json" target="_blank" rel="noopener">npm</a>
+            <a href="https://github.com/oi-contrib/xhtmlToJson/issues" target="_blank" rel="noopener">反馈问题</a>
+            <span class="copy">MIT License © zxl20070701</span>
+        </div>
+    </footer>
+
+    <script src="js/boot.js"></script>
+</body>
+
+</html>

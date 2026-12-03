@@ -1,0 +1,48 @@
+/* 7、FAQ 与页脚。 */
+
+/* ============================================================
+   7、FAQ 与页脚
+   ============================================================ */
+.faq-item {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 12px 0;
+    background: var(--paper);
+}
+
+.faq-item h4 {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+    font-weight: 600;
+}
+
+.faq-item p {
+    margin: 0;
+    font-size: 13.5px;
+}
+
+footer {
+    border-top: 1px solid var(--line);
+    background: var(--paper-soft);
+    padding: 34px 32px 44px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+footer .inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 28px;
+    align-items: center;
+}
+
+footer .inner a {
+    color: var(--ink-soft);
+}
+
+footer .copy {
+    margin-left: auto;
+}

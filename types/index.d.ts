@@ -1,76 +1,28 @@
-interface ItemType {
+import type { ParseTemplateOptions } from './options'
+import type { ResultType } from './result'
+
+export * from './item'
+export * from './json'
+export * from './options'
+export * from './result'
+
+/**
+ * parseTemplate 的完整签名
+ */
+export interface ParseTemplateType {
+
     /**
-    * 父结点
+     * 解析 xhtml 模板字符串
+     *
+     * @param template 模板字符串
+     * @param options 选项，也可以直接传布尔值表示 noIgnore
      */
-    "parentNode": number
+    (template: string, options?: ParseTemplateOptions): ResultType
 
     /**
-     * 孩子结点
+     * @deprecated 请使用 options 形式
      */
-    "childNodes": Array<number>
-
-    /**
-     *  前一个兄弟结点
-     */
-    "preNode": number
-
-    /**
-     * 后一个兄弟结点
-     */
-    "nextNode": number
-}
-
-interface NodeItemType extends ItemType {
-
-
-    /**
-     * 节点类型
-     */
-    "type": 'tag'
-
-    /**
-        * 当前结点的属性
-        */
-    "attrs": {
-        [key: string]: string
-    }
-
-    /**
-     * 节点名称
-     */
-    "name": string
-
-}
-
-interface TextItemType extends ItemType {
-
-    /**
-     * 节点类型
-     */
-    "type": 'text'
-
-    /**
-        * 文本结点内容
-        */
-    "content": string
-}
-
-interface JsonItemType {
-    name: string
-    attr: {
-        [key: string]: string
-    },
-    children: Array<string | JsonItemType>
-}
-
-interface ResultType {
-    valueOf(): Array<NodeItemType | TextItemType>
-    toJson(): Array<string | JsonItemType>
-}
-
-interface parseTemplateType {
     (template: string, noIgnore?: boolean): ResultType
 }
 
-export let parseTemplate: parseTemplateType
-
+export let parseTemplate: ParseTemplateType

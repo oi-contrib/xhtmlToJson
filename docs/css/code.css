@@ -1,0 +1,55 @@
+/* 4、代码块 —— 深色代码卡与语法高亮色。 */
+
+/* ============================================================
+   4、代码块
+   ============================================================ */
+.code {
+    position: relative;
+    background: var(--code-bg);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    overflow: auto;
+    margin: 16px 0 18px;
+    border: 1px solid #1e293b;
+    box-shadow: 0 14px 30px -22px rgba(15, 23, 42, .8);
+}
+
+.code .lang {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #64748b;
+    user-select: none;
+}
+
+.code pre {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.85;
+    color: #e2e8f0;
+    white-space: pre;
+}
+
+.code .c {
+    color: #64748b;
+}
+
+.code .k {
+    color: #5eead4;
+}
+
+.code .s {
+    color: #93c5fd;
+}
+
+.code .n {
+    color: #fcd34d;
+}
+
+.code .t {
+    color: #f9a8d4;
+}
