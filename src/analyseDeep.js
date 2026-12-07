@@ -2,7 +2,8 @@
 //
 // 这里用「栈」记录还没有闭合的标签：
 // 1.遇到开始标签，入栈
-// 2.遇到结束标签，和栈顶比较，同名就出栈
+// 2.遇到结束标签，从栈顶往下找同名的标签，找到后把它上面的标签一起闭合并出栈
+// 3.遇到栈里找不到的结束标签（多余的 </xxx>），直接忽略
 //
 // 返回的数组里，0 号是自动添加的根结点（代表整个模板），其余结点都带有：
 // parentNode / childNodes / preNode / nextNode 四个关系属性
@@ -83,18 +84,33 @@ module.exports = function (tokenArray) {
 
         }
 
-        // 结束标签：只和栈顶比较
+        // 结束标签
         else if (token.type === 'endTag') {
 
-            if (stack.length > 1 && nodes[stack[stack.length - 1]].name.toLowerCase() === token.tagName.toLowerCase()) {
-                stack.pop();
+            let matchIndex = -1;
+            for (let i = stack.length - 1; i > 0; i--) {
+                if (nodes[stack[i]].name.toLowerCase() === token.tagName.toLowerCase()) {
+                    matchIndex = i;
+                    break;
+                }
             }
+
+            // 没有匹配的结束标签，直接忽略
+            if (matchIndex === -1) return;
+
+            // 匹配上以后，它上面那些没有闭合的标签也被顺带闭合
+            stack.length = matchIndex;
 
         }
 
         // 文本结点
         else if (token.type === 'textcode') {
             appendChild({ type: 'text', content: token.tagName });
+        }
+
+        // 注释结点
+        else if (token.type === 'comment') {
+            appendChild({ type: 'comment', content: token.tagName });
         }
 
     });

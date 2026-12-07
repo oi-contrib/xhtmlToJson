@@ -16,6 +16,9 @@ exports.parseTemplate = function (template, noIgnore) {
 
         if (tag.type === 'textcode') {
 
+            // 文本结点里残留的 \r 统一去掉
+            tag.tagName = tag.tagName.replace(/\r/g, '');
+
             // 只包含空白字符的文本没有意义
             if (!blanksReg.test(tag.tagName)) {
                 tokens.push(tag);

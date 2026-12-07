@@ -2,7 +2,7 @@ const { blankReg } = require('./RegExp.js');
 
 // 分析结点的属性
 //
-// 从上一个版本的正则匹配，改成游标的单遍扫描，覆盖下面几种写法：
+// 采用单遍扫描，覆盖下面几种写法：
 // 1.name="value"    双引号包裹
 // 2.name='value'    单引号包裹
 // 3.name=value      直接暴露在外面（可以出现在标签末尾）
@@ -71,8 +71,9 @@ module.exports = function (attrString) {
         }
 
         // ---------- 3、记录属性 ----------
-        if (!Object.prototype.hasOwnProperty.call(attr, attrName)) {
-            attr[attrName] = attrValue;
+        // 属性名为空（比如畸形的 =""）没有意义，直接跳过
+        if (attrName !== "" && !Object.prototype.hasOwnProperty.call(attr, attrName)) {
+            attr[attrName] = attrValue.trim();
         }
 
     }
