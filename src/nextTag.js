@@ -16,6 +16,9 @@ const SPECIAL_TAGS = ['script', 'pre', 'style', 'code'];
  */
 module.exports = function (template) {
 
+    // 统一换行符，后面的空白判断就可以只看 \n
+    template = template.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
     let pos = 0,
         len = template.length,
 

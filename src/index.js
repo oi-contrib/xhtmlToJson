@@ -2,11 +2,49 @@ const { blanksReg } = require('./RegExp.js');
 const nextTagFun = require('./nextTag.js');
 const analyseDeep = require('./analyseDeep.js');
 
+// 选项默认值
+let DEFAULT_OPTIONS = {
+    noIgnore: false,   // true 表示保留注释等默认会被忽略的内容
+    trimText: false    // true 表示裁剪文本结点首尾的空白
+};
+
+// 整理选项
+// 为了兼容老版本，第二个参数依旧可以直接传 noIgnore 布尔值
+let normalizeOptions = function (options) {
+
+    let result = {};
+    Object.keys(DEFAULT_OPTIONS).forEach(key => { result[key] = DEFAULT_OPTIONS[key]; });
+
+    if (options === undefined || options === null) return result;
+
+    if (typeof options === 'boolean') {
+        result.noIgnore = options;
+        return result;
+    }
+
+    if (typeof options !== 'object') {
+        throw new Error('Options must be a Boolean or a Object!');
+    }
+
+    Object.keys(options).forEach(key => {
+        if (!Object.prototype.hasOwnProperty.call(DEFAULT_OPTIONS, key)) {
+            throw new Error('Unknown option: "' + key + '"');
+        }
+        if (typeof options[key] !== 'boolean') {
+            throw new Error('Option "' + key + '" must be a Boolean!');
+        }
+        result[key] = options[key];
+    });
+
+    return result;
+};
+
 // 获取一棵DOM树
-// noIgnore 为 true 时保留注释等内容
-exports.parseTemplate = function (template, noIgnore) {
+exports.parseTemplate = function (template, options) {
 
     if (typeof template !== 'string') throw new Error('Template must be a String!');
+
+    let opts = normalizeOptions(options);
 
     // 模板本身可以有多个顶层结点，analyseDeep 会自动补一个根结点把它们挂起来
     let nextTag = nextTagFun(template.replace(/^\ufeff/, '').trim());
@@ -16,18 +54,22 @@ exports.parseTemplate = function (template, noIgnore) {
 
         if (tag.type === 'textcode') {
 
-            // 文本结点里残留的 \r 统一去掉
-            tag.tagName = tag.tagName.replace(/\r/g, '');
+            let content = tag.tagName;
+            if (opts.trimText) content = content.trim();
 
-            // 只包含空白字符的文本没有意义
-            if (!blanksReg.test(tag.tagName)) {
-                tokens.push(tag);
+            // 裁剪以后如果什么都不剩，就没有必要保留了
+            if (!blanksReg.test(content)) {
+                tokens.push({ type: 'textcode', tagName: content });
             }
 
         } else if (tag.type === 'comment') {
 
             // 注释默认忽略，除非显式声明不忽略
-            if (noIgnore) tokens.push(tag);
+            if (opts.noIgnore) tokens.push(tag);
+
+        } else if (tag.type === 'DOCTYPE') {
+
+            // 声明不属于元素树（和浏览器的树结构一致），统一忽略
 
         } else {
 
