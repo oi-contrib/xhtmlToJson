@@ -123,23 +123,49 @@ test('标签：特殊标签内部作为原文读取', () => {
 });
 
 test('标签：script 内容里出现 </script> 字符串不会崩溃（bug 修复）', () => {
-    // 和浏览器一致：脚本在第一个 </script> 处结束
+    // 和浏览器一致：脚本在第一个 </script> 处结束；
+    // 末尾多出来的 </script> 找不到匹配 → 当作独立自闭合标签输出
     assert.deepStrictEqual(json('<script>var a="</script>";</script>'), [
         { name: 'script', attr: {}, children: ['var a="'] },
-        '";'
+        '";',
+        { name: 'script', attr: {}, children: [] }
     ]);
 });
 
 test('容错：多余的结束标签不会崩溃（bug 修复）', () => {
+    // 多余的结束标签找不到匹配 → 当作独立自闭合标签输出
     assert.deepStrictEqual(json('<div>x</div></span>'), [
-        { name: 'div', attr: {}, children: ['x'] }
+        { name: 'div', attr: {}, children: ['x'] },
+        { name: 'span', attr: {}, children: [] }
     ]);
-    assert.deepStrictEqual(json('</div>'), []);
+    assert.deepStrictEqual(json('</div>'), [
+        { name: 'div', attr: {}, children: [] }
+    ]);
+});
+
+test('结束标签独立化：</br> / </hr> / </div> 找不到匹配时当独立自闭合标签', () => {
+    // 单独的 </xxx> 没有匹配的开始标签 → 独立自闭合
+    assert.deepStrictEqual(json('</br>'), [
+        { name: 'br', attr: {}, children: [] }
+    ]);
+    assert.deepStrictEqual(json('a</br>b'), [
+        'a', { name: 'br', attr: {}, children: [] }, 'b'
+    ]);
+    assert.deepStrictEqual(json('</hr><ul>'), [
+        { name: 'hr', attr: {}, children: [] },
+        { name: 'ul', attr: {}, children: [] }
+    ]);
+    // <br>x</br> 中 </br> 能匹配到 <br>，所以只是正常闭合，不会额外产出独立 br
+    assert.deepStrictEqual(json('<br>x</br>'), [
+        { name: 'br', attr: {}, children: ['x'] }
+    ]);
 });
 
 test('容错：开始标签和结束标签错配', () => {
+    // </a> 匹配 <a>，<b> 被顺带闭合；</b> 找不到匹配 → 独立自闭合
     assert.deepStrictEqual(json('<a><b>x</a></b>'), [
-        { name: 'a', attr: {}, children: [{ name: 'b', attr: {}, children: ['x'] }] }
+        { name: 'a', attr: {}, children: [{ name: 'b', attr: {}, children: ['x'] }] },
+        { name: 'b', attr: {}, children: [] }
     ]);
 });
 

@@ -5,3 +5,5 @@ node_modules
 package-lock.json
 test
 *.tgz
+docs
+rollup.config.js

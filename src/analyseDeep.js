@@ -95,8 +95,16 @@ module.exports = function (tokenArray) {
                 }
             }
 
-            // 没有匹配的结束标签，直接忽略
-            if (matchIndex === -1) return;
+            // 没有匹配的结束标签 → 当成独立的自闭合标签输出
+            if (matchIndex === -1) {
+                appendChild({
+                    type: 'tag',
+                    name: token.tagName,
+                    attrs: {},
+                    __tagType__: 'single'
+                });
+                return;
+            }
 
             // 匹配上以后，它上面那些没有闭合的标签也被顺带闭合
             stack.length = matchIndex;
