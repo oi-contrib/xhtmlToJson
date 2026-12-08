@@ -1,11 +1,72 @@
-const { blanksReg } = require('./RegExp.js');
+const { blanksReg, entityReg } = require('./RegExp.js');
 const nextTagFun = require('./nextTag.js');
 const analyseDeep = require('./analyseDeep.js');
 
+// 常见字符实体，decodeEntities 开启时才会用到
+// 这里只收录最常用的一批，不是完整的 HTML5 实体表
+let ENTITIES = {
+    nbsp: ' ',
+    ensp: ' ',
+    emsp: ' ',
+    thinsp: ' ',
+    amp: '&',
+    lt: '<',
+    gt: '>',
+    quot: '"',
+    apos: "'",
+    laquo: '«',
+    raquo: '»',
+    ldquo: '“',
+    rdquo: '”',
+    lsquo: '‘',
+    rsquo: '’',
+    hellip: '…',
+    mdash: '—',
+    ndash: '–',
+    middot: '·',
+    copy: '©',
+    reg: '®',
+    trade: '™',
+    deg: '°',
+    plusmn: '±',
+    times: '×',
+    divide: '÷',
+    sup2: '²',
+    sup3: '³',
+    micro: 'µ',
+    para: '¶',
+    sect: '§',
+    cent: '¢',
+    pound: '£',
+    yen: '¥',
+    euro: '€',
+    larr: '←',
+    rarr: '→',
+    uarr: '↑',
+    darr: '↓'
+};
+
 // 选项默认值
 let DEFAULT_OPTIONS = {
-    noIgnore: false,   // true 表示保留注释等默认会被忽略的内容
-    trimText: false    // true 表示裁剪文本结点首尾的空白
+    noIgnore: false,       // true 表示保留注释等默认会被忽略的内容
+    decodeEntities: false, // true 表示把 &nbsp; 这类字符实体解码成真实字符
+    trimText: false,       // true 表示裁剪文本结点首尾的空白
+    commentToJson: false   // true 表示 toJson() 保留注释结点
+};
+
+// 解码字符实体
+let decodeEntities = function (text) {
+    return text.replace(entityReg, function (all, code) {
+        if (code[0] === '#') {
+            let num = code[1] === 'x' || code[1] === 'X'
+                ? parseInt(code.slice(2), 16)
+                : parseInt(code.slice(1), 10);
+            if (isNaN(num) || num < 0 || num > 0x10FFFF) return all;
+            return String.fromCodePoint(num);
+        }
+        let lowerCode = code.toLowerCase();
+        return ENTITIES[lowerCode] === undefined ? all : ENTITIES[lowerCode];
+    });
 };
 
 // 整理选项
@@ -55,6 +116,7 @@ exports.parseTemplate = function (template, options) {
         if (tag.type === 'textcode') {
 
             let content = tag.tagName;
+            if (opts.decodeEntities) content = decodeEntities(content);
             if (opts.trimText) content = content.trim();
 
             // 裁剪以后如果什么都不剩，就没有必要保留了
@@ -72,6 +134,13 @@ exports.parseTemplate = function (template, options) {
             // 声明不属于元素树（和浏览器的树结构一致），统一忽略
 
         } else {
+
+            // 属性值也支持实体解码
+            if (opts.decodeEntities && tag.attrs) {
+                let attrs = {};
+                Object.keys(tag.attrs).forEach(key => { attrs[key] = decodeEntities(tag.attrs[key]); });
+                tag.attrs = attrs;
+            }
 
             tokens.push(tag);
 
@@ -117,6 +186,11 @@ exports.parseTemplate = function (template, options) {
                             name: nodeItem.name,
                             attr: nodeItem.attrs,
                             children: resolveNodes(nodeItem.childNodes)
+                        });
+                    } else if (nodeItem.type === 'comment' && opts.commentToJson) {
+                        nodeobjs.push({
+                            type: 'comment',
+                            content: nodeItem.content
                         });
                     }
                 }

@@ -31,4 +31,6 @@ v0.3.0:
         4、\r\n 与 \r 统一成 \n
         5、DOCTYPE 声明始终忽略
       - 新增功能
-        1、解析选项改为对象：noIgnore、trimText（第二个参数传布尔值仍然兼容）
+        1、解析选项改为对象：noIgnore、decodeEntities、trimText、commentToJson（第二个参数传布尔值仍然兼容）
+        2、支持字符实体解码，命名实体与数字实体都支持，文本和属性值都生效
+        3、toJson() 支持输出注释结点
